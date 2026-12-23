@@ -8,6 +8,32 @@ original wording and technical detail. No dates were recorded, so entries are or
 
 ---
 
+## v0.3.1 — DSH 0.3 工具输出严格 JSON 适配
+
+- DSH 0.3 起工具返回值必须能无损序列化为 JSON；`image_engine({action:"status"})` 因 workflow 视图携带 `ir: undefined` 被宿主拒绝（`tool "image_engine" returned invalid output: value is not lossless JSON`）。
+- `lib/tools/engine.js`：`includeIr=false` 时不再写入 `ir` 字段。
+- 新增 `lib/json-safe.js`，在注册工具时统一清理 `undefined / NaN / Infinity / Date / 循环引用`，覆盖全部 10 个工具，避免各工具单独遗漏。
+- 实测：0.3.0-rc.1 下设置页 `settings.section` 槽位正常激活；插件日志正常注册工具。该修复需重启 DSH 后生效。
+
+---
+
+## v0.3.0 — 引擎无关架构 / 注册表 / 工作流 IR
+
+- **移除写死的 Qwen + ComfyUI 节点图**：`generate_image` 改为 `preflight → adapter → workflow IR → 引擎节点图`。
+- **注册表**：`~/.dsh-image-generation/registry.json`，按 engine → model → workflow 组织；旧 `config.json` 的模型选择会迁移。
+- **引擎抽象**：`ComfyUIAdapter` 完整实现；InvokeAI / SwarmUI / Forge 保留 catalog 条目与适配器入口（`adapterReady:false`）。
+- **工作流 IR**：`workflow` 工具提供 `guide/scaffold/validate/save/list/select/delete/nodes`；本机模型设计 IR，插件编译成节点图。换模型优先改 IR，不再重写插件。
+- **预检状态机**：`empty / missing / hardware_unsupported / hardware_unknown / workflow_required / invalid_workflow / registry_corrupt / ready`，未通过时返回选项由 Agent 询问用户。
+- **安装不伪造工作流**：`image_engine({action:"install"})` 只登记引擎/模型；首次出图先返回 `workflow_required`，避免“装完就有一份旧默认工作流”的隐性依赖。
+- **设置页**：改为引擎菜单 + 模型 + 已保存工作流；顶部“画图”浮动按钮移除。
+- **Z-Image Turbo 支持**：新增 `z-image` profile（UNETLoader + CLIPLoader(lumina2) + ConditioningZeroOut + ModelSamplingAuraFlow + EmptySD3LatentImage）；catalog 新增 `z-image-turbo-int8`，16GB 卡默认推荐；Qwen-Image 2512 的 `minVramGb` 修正为 24。
+- **安装可靠性**：GitHub 直连在部分网络会卡 0 字节，ComfyUI 安装包增加 `gh-proxy.com` 镜像与 Windows `curl.exe` 流式下载；模型仍走 `hf-mirror.com`。ComfyUI 首次启动超时从 240s 提高到 600s。
+- **真实回归（本机 RTX 4070 Ti SUPER 16GB）**：ComfyUI v0.48.0 + Z-Image Turbo INT8 三文件安装成功；真实 `/object_info` 校验 10 个节点通过；保存默认 T2I 工作流；512×512、8 步、seed 42 出图成功，耗时 6.1s。
+- **修复**：`/state` 在线状态改为 `healthAt`；catalog 带子目录的模型文件名在编译时取 basename；`/object_info` 的 `object_info` 包裹兼容；`objectInfo()` 无参时返回全量节点；旧 install 脚本包名与 `package.json` 不一致；ComfyUI 启动失败提示仍指向 `~/.dsh-qwen-image`。
+- 测试：`node scripts/test-workflow.mjs`（离线）、`node scripts/test-mock-e2e.mjs`（mock 引擎全链路）、`node scripts/test-install-skip.mjs`（不触网安装/预检）、`node scripts/test-zimage.mjs`（Z-Image 编译/推荐）通过。
+
+---
+
 ## v0.9 — 文字/文字框全部交给 PPT + 气泡素材
 
 按需求调整：

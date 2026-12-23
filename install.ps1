@@ -1,4 +1,4 @@
-﻿# Qwen-Image-2.1 出图插件（KS）· 一键安装（Windows，不需要管理员）
+# Qwen-Image-2.1 出图插件（KS）· 一键安装（Windows，不需要管理员）
 #
 # 支持两类 profile 的 cordis.patch.yml：
 #   - flow 风格：[ { id: ..., name: ... }, ... ]        （web profile）
@@ -13,7 +13,7 @@
 #
 # 用法：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
-#   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -ProfileDir C:\Users\<u>\.dsh\profiles\core-021
+#   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -ProfileDir <profile 目录>
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -CheckOnly
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -EnableOld
 #
@@ -33,15 +33,15 @@ $ProfileDir = (Resolve-Path -LiteralPath $ProfileDir).Path
 
 $pkgPath = Join-Path $ProfileDir 'package.json'
 $patchPath = Join-Path $ProfileDir 'cordis.patch.yml'
-$pluginName = '@kittensleepwalk/dsh-image-generation-ks'
-$linkRel = 'node_modules\@kittensleepwalk\dsh-image-generation-ks'
+$pluginName = '@kittensleepwalk/dsh-image-generation'
+$linkRel = 'node_modules\@kittensleepwalk\dsh-image-generation'
 $linkPath = Join-Path $ProfileDir $linkRel
-$depValue = if ($pluginDir.StartsWith($ProfileDir, [System.StringComparison]::OrdinalIgnoreCase)) { 'link:./.dsh-local-plugins/dsh-image-generation-ks' } else { 'link:' + ($pluginDir -replace '\\\\', '/') }
-$entryId = 'image-generation-ks'
+$depValue = if ($pluginDir.StartsWith($ProfileDir, [System.StringComparison]::OrdinalIgnoreCase)) { 'link:./.dsh-local-plugins/dsh-image-generation' } else { 'link:' + ($pluginDir -replace '\\\\', '/') }
+$entryId = 'image-generation'
 $toolConflictPlugin = 'dsh-comfyui-image'
 $legacyName = 'dsh-qwen-image'
 
-function Step([string]$Message) { Write-Host "[image-ks] $Message" }
+function Step([string]$Message) { Write-Host "[image-generation] $Message" }
 function WriteText([string]$Path, [string]$Text) {
   $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
   [System.IO.File]::WriteAllText($Path, $Text, $utf8NoBom)

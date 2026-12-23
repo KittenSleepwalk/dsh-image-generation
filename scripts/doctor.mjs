@@ -28,7 +28,7 @@ function line(ok, text) {
   console.log(`  [${ok}] ${text}`)
 }
 
-console.log('dsh-image-generation-ks doctor')
+console.log('dsh-image-generation doctor')
 console.log(`  config     : ${CONFIG_FILE}${fs.existsSync(CONFIG_FILE) ? '' : ' (不存在，使用默认值/旧插件配置)'}`)
 console.log(`  config dir : ${CONFIG_DIR}`)
 console.log(`  comfy root : ${config.comfy.cwd}`)

@@ -1,4 +1,4 @@
-﻿# 卸载：移除 junction / 依赖 / bundle / patch entry，并恢复旧出图插件。
+# 卸载：移除 junction / 依赖 / bundle / patch entry，并恢复旧出图插件。
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1
 # 注意：不会删除插件目录本身，也不会动 ComfyUI 和权重。
 
@@ -10,8 +10,8 @@ if (-not $ProfileDir) { $ProfileDir = Join-Path $env:USERPROFILE '.dsh\profiles\
 $ProfileDir = (Resolve-Path -LiteralPath $ProfileDir).Path
 $pkgPath = Join-Path $ProfileDir 'package.json'
 $patchPath = Join-Path $ProfileDir 'cordis.patch.yml'
-$pluginName = '@kittensleepwalk/dsh-image-generation-ks'
-$linkPath = Join-Path $ProfileDir 'node_modules\@kittensleepwalk\dsh-image-generation-ks'
+$pluginName = '@kittensleepwalk/dsh-image-generation'
+$linkPath = Join-Path $ProfileDir 'node_modules\@kittensleepwalk\dsh-image-generation'
 $toolConflictPlugin = 'dsh-comfyui-image'
 
 function Step([string]$Message) { Write-Host "[image-ks] $Message" }
@@ -52,7 +52,7 @@ if (Test-Path -LiteralPath $pkgPath) {
 if (Test-Path -LiteralPath $patchPath) {
   $patch = Get-Content -LiteralPath $patchPath -Raw -Encoding UTF8
   $original = $patch
-  $patch = [regex]::Replace($patch, ",\s*\{\s*insert:\s*\[\s*\{\s*id:\s*image-generation-ks[^}]*\}\s*\]\s*\}", '')
+  $patch = [regex]::Replace($patch, ",\s*\{\s*insert:\s*\[\s*\{\s*id:\s*(?:image-generation|image-generation-ks)[^}]*\}\s*\]\s*\}", '')
   $patch = [regex]::Replace($patch, ",\s*\{\s*id:\s*$toolConflictPlugin,\s*name:\s*$toolConflictPlugin,\s*disabled:\s*true\s*\}", '')
   if ($patch -ne $original) {
     WriteText $patchPath $patch

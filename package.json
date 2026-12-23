@@ -1,7 +1,7 @@
 {
   "name": "@kittensleepwalk/dsh-image-generation",
-  "version": "0.2.4",
-  "description": "DSH 图像生成插件：自动管理本地 ComfyUI，调用 Qwen-Image-2.1（int8 / w4a8，16GB 显存优化）。模型可关键词搜索、下载、切换、删除；带设置页与一键打开 ComfyUI。支持文生图、图生图、遮罩局部修改和精确保留线条的改色。",
+  "version": "0.3.1",
+  "description": "DSH 图像生成插件：引擎无关的绘图框架层（默认 ComfyUI，可扩展其他引擎）。注册表记录引擎/模型/工作流；工作流用引擎无关 IR 描述，由本机模型设计、校验、保存后复用。首次使用自动预检、检索并询问安装，支持文生图、图生图与多方案出图。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -34,6 +34,8 @@
     "dsh-plugin",
     "deepseek-harness",
     "comfyui",
+    "z-image",
+    "z-image-turbo",
     "qwen-image",
     "qwen-image-2.1",
     "text2img",
@@ -43,8 +45,8 @@
     "文生图"
   ],
   "meta": {
-    "title": "Qwen-Image-2.1 图像生成（KS）",
-    "description": "聊天里一句话出图：自动拉起本地 ComfyUI，Qwen-Image-2.1 出图；模型可搜索/下载/切换/删除，设置页可一键打开 ComfyUI 前端。"
+    "title": "图像生成（KS · 引擎无关）",
+    "description": "聊天里一句话出图：先预检引擎/模型/硬件，缺失时检索并询问安装；工作流由本机模型设计并保存到注册表，换模型不用重写插件。"
   },
   "icon": "./icon.svg",
   "author": "kittensleepwalk",

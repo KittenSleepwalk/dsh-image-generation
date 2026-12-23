@@ -1,7 +1,7 @@
 /**
  * 端到端冒烟（不依赖 DSH、不依赖插件被加载）：
  *   node scripts/e2e-once.mjs
- *   node scripts/e2e-once.mjs --prompt "一只赛璐璐风格的柯基宇航员" --preset fast --out C:\temp\gen
+ *   node scripts/e2e-once.mjs --prompt "一只赛璐璐风格的柯基宇航员" --preset fast --out ./gen
  *
  * 它会走完整链路：配置解析 → 自动拉起/复用 ComfyUI → 校验模型与节点 → 提交工作流
  * → 轮询 → 取回 PNG → 门禁 → 写 sidecar，并打印结果文本。
