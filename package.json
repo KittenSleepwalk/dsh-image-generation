@@ -73,6 +73,6 @@
   },
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
-    "test": "node scripts/test-workflow.mjs"
+    "test": "node scripts/test-workflow.mjs && node --test tests/ui-assets.test.mjs"
   }
 }

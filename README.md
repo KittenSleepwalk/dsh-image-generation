@@ -1,5 +1,8 @@
 # dsh-image-generation (KS)
 
+> **Discontinued.** This plugin is no longer updated. Its successor is
+> [dsh-vision-generation](https://github.com/KittenSleepwalk/dsh-vision-generation).
+
 Image generation for DSH. Starting with 0.3.0 the plugin is engine-agnostic and separates four concerns:
 
 ```

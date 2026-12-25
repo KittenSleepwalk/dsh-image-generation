@@ -1,5 +1,8 @@
 # dsh-image-generation（KS）
 
+> **已停更。** 本插件不再更新，新版请看
+> [dsh-vision-generation](https://github.com/KittenSleepwalk/dsh-vision-generation)。
+
 DSH 的图像生成插件。0.3.0 起，插件不再把“ComfyUI + Qwen 节点图”写死在调用链里，而是拆成四层：
 
 ```
