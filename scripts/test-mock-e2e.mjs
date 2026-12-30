@@ -113,7 +113,7 @@ await new Promise((resolve, reject) => {
   apiServer.once('error', reject)
   apiServer.listen(0, '127.0.0.1', resolve)
 })
-const apiBase = `http://127.0.0.1:${apiServer.address().port}/dsh-image-generation/api`
+const apiBase = `http://127.0.0.1:${apiServer.address().port}/dsh-image-generation-ks/api`
 const state = await (await fetch(`${apiBase}/state`)).json()
 assert.equal(state.ok, true)
 assert.equal(state.engines.length, 1)

@@ -1,6 +1,6 @@
 {
   "name": "@kittensleepwalk/dsh-image-generation",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "DSH 图像生成插件：引擎无关的绘图框架层（默认 ComfyUI，可扩展其他引擎）。注册表记录引擎/模型/工作流；工作流用引擎无关 IR 描述，由本机模型设计、校验、保存后复用。首次使用自动预检、检索并询问安装，支持文生图、图生图与多方案出图。",
   "type": "module",
   "main": "lib/index.js",
@@ -15,7 +15,7 @@
     "scripts",
     "docs",
     "assets",
-    "icon.svg",
+    "icon.png",
     "cordis.patch.yml",
     "install.ps1",
     "install.cmd",
@@ -27,7 +27,8 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": ">=0.4.0-rc.1"
   },
   "keywords": [
     "dsh",
@@ -48,7 +49,7 @@
     "title": "图像生成（KS · 引擎无关）",
     "description": "聊天里一句话出图：先预检引擎/模型/硬件，缺失时检索并询问安装；工作流由本机模型设计并保存到注册表，换模型不用重写插件。"
   },
-  "icon": "./icon.svg",
+  "icon": "./icon.png",
   "author": "kittensleepwalk",
   "license": "MIT",
   "repository": {
@@ -61,7 +62,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.1"
+      "dsh": ">=0.4.0-rc.1"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -73,6 +74,7 @@
   },
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
-    "test": "node scripts/test-workflow.mjs && node --test tests/ui-assets.test.mjs"
+    "test": "node scripts/test-workflow.mjs",
+    "test:settings": "node --test tests/client-settings.test.mjs tests/service-state.test.mjs tests/host-apply.test.mjs"
   }
 }

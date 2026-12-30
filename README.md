@@ -1,9 +1,11 @@
 # dsh-image-generation (KS)
 
-> **Discontinued.** This plugin is no longer updated. Its successor is
-> [dsh-vision-generation](https://github.com/KittenSleepwalk/dsh-vision-generation).
+> Version: `0.4.0`
 
-Image generation for DSH. Starting with 0.3.0 the plugin is engine-agnostic and separates four concerns:
+
+Image generation for DSH. Requires DSH ≥ 0.4.0-rc.1 (`engines.dsh` and `dsh.engines.dsh` both `>=0.4.0-rc.1`);
+the settings page uses the 0.4 `--dsw-alias-bg-base` / `--dsw-alias-label-primary` theme tokens.
+Starting with 0.3.0 the plugin is engine-agnostic and separates four concerns:
 
 ```
 generate_image → preflight → engine adapter → workflow IR → engine node graph
@@ -40,7 +42,18 @@ Requires Node 20+. The plugin never imports `@deepseek-ai/*` host packages, so l
 | `registry_corrupt` | registry JSON unreadable | rebuild (workflows lost, weights kept) / skip |
 | `ready` | generation may proceed | — |
 
-The registry lives at `~/.dsh-image-generation/registry.json` (schema `dsh-image-registry/2`) and is organized as engine → model → workflow. Installation never fabricates a default workflow, so the first generation after install normally returns `workflow_required`.
+The registry lives at `~/.dsh-image-generation-ks/registry.json` (schema `dsh-image-registry/2`) and is organized as engine → model → workflow. Installation never fabricates a default workflow, so the first generation after install normally returns `workflow_required`.
+
+## Settings page
+
+The plugin registers the same settings view under **Settings → 图像生成 (KS)** and under the plugin detail page's **设置** tab. The page shows the plugin emblem, detected hardware, and a **COMFYUI 服务** panel. The panel starts and stops a plugin-owned ComfyUI process, opens the ComfyUI web UI, and refreshes the service state every two seconds. An externally started ComfyUI is detected and can be opened, but its stop control is disabled because the plugin never terminates an external process.
+
+The **引擎与模型** panel lists registered engines and their models. Selecting a model writes the active engine, model and workflow to the registry; the current model exposes a workflow selector when it has workflows. The fold-out **安装与管理** section searches the catalog and installs a framework and model after explicit confirmation.
+
+- `POST /service/start` returns immediately; the page follows progress through `GET /service/state`.
+- `POST /service/stop` shuts down only a process started by the plugin; an external instance returns `409` with a readable explanation.
+- Without a registered engine, or with a non-ComfyUI engine, service controls are disabled and the page names the missing step.
+- When enabled alongside `vision-generation`, duplicate tool names (such as `generate_image` and `image_engine`) keep the first registration; this plugin skips the duplicates and still registers its settings API. If `vision-generation` already provides all ten tools, the tool set is served by that plugin while this plugin's settings page remains usable. Settings requests report explicit HTTP errors, and the header emblem has an embedded fallback that does not depend on the API route.
 
 ## Tools
 
@@ -80,7 +93,7 @@ Recommended loop for the local model:
 
 ## Configuration
 
-`~/.dsh-image-generation/`:
+`~/.dsh-image-generation-ks/`:
 
 - `config.json` — engine root, port candidates, defaults, output dir (legacy config is migrated into the registry).
 - `registry.json` — engines/models/workflows.

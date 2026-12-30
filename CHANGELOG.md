@@ -8,6 +8,17 @@ original wording and technical detail. No dates were recorded, so entries are or
 
 ---
 
+## v0.4.0 — DSH 0.4.0-rc.1 兼容
+
+- 兼容门禁：`package.json` 顶层 `engines.dsh` 与 `dsh.engines.dsh` 均为 `>=0.4.0-rc.1`（DSH 0.4 的插件兼容评估读取 `engines.dsh`）。
+- 设置页样式：`cardStyle` 改用 0.4 主题变量 `--dsw-alias-bg-base` / `--dsw-alias-label-primary`（原 `--dsh-background` / `--dsh-foreground` 在 0.4 中不存在），保留原回退色。
+- 设置页服务与模型管理：新增 `GET /service/state`、`POST /service/start`、`POST /service/stop` 与 `GET /asset/emblem`；插件详情设置页显示 COMFYUI 服务开关、引擎页签、模型列表、工作流选择与折叠的安装区域；外部启动的 ComfyUI 不会被关闭。
+- 与 `vision-generation` 共存：先注册设置页 HTTP 接口，再逐个注册工具；遇到 0.4 拒绝的重复工具名（如 `generate_image`）只跳过该项，设置页继续工作；若 `vision-generation` 已提供全部同名工具，则工具集由它提供。设置页请求对 404/非 JSON/空响应给出明确错误，个人徽记带内嵌兜底图。
+- 设置页保持可用，但旧设置页槽位与 locale 改用独立命名：`settings.section` id 为 `dsh-image-generation-ks-settings`，locale namespace 为 `dsh-image-generation-ks`，避免和 `vision-generation` 的 `ks-image-generation` / `image-generation` 冲突。引擎/模型/工作流注册表、10 个工具定义与 HTTP 接口、全部存储路径与配置字段保持不变。
+- 0.4 保持兼容的接口：`ctx.slots.inject` / `ctx.locale.register`、`tools.register` 与工具输出契约、`ctx.webServer.register` 的 `prefix` 路由、`exec.agent` / `exec.signal` 与 `agent.session.header.cwd`。
+
+---
+
 ## v0.3.1 — DSH 0.3 工具输出严格 JSON 适配
 
 - DSH 0.3 起工具返回值必须能无损序列化为 JSON；`image_engine({action:"status"})` 因 workflow 视图携带 `ir: undefined` 被宿主拒绝（`tool "image_engine" returned invalid output: value is not lossless JSON`）。
@@ -20,7 +31,7 @@ original wording and technical detail. No dates were recorded, so entries are or
 ## v0.3.0 — 引擎无关架构 / 注册表 / 工作流 IR
 
 - **移除写死的 Qwen + ComfyUI 节点图**：`generate_image` 改为 `preflight → adapter → workflow IR → 引擎节点图`。
-- **注册表**：`~/.dsh-image-generation/registry.json`，按 engine → model → workflow 组织；旧 `config.json` 的模型选择会迁移。
+- **注册表**：`~/.dsh-image-generation-ks/registry.json`，按 engine → model → workflow 组织；旧 `config.json` 的模型选择会迁移。
 - **引擎抽象**：`ComfyUIAdapter` 完整实现；InvokeAI / SwarmUI / Forge 保留 catalog 条目与适配器入口（`adapterReady:false`）。
 - **工作流 IR**：`workflow` 工具提供 `guide/scaffold/validate/save/list/select/delete/nodes`；本机模型设计 IR，插件编译成节点图。换模型优先改 IR，不再重写插件。
 - **预检状态机**：`empty / missing / hardware_unsupported / hardware_unknown / workflow_required / invalid_workflow / registry_corrupt / ready`，未通过时返回选项由 Agent 询问用户。

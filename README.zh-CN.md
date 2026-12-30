@@ -1,9 +1,11 @@
 # dsh-image-generation（KS）
 
-> **已停更。** 本插件不再更新，新版请看
-> [dsh-vision-generation](https://github.com/KittenSleepwalk/dsh-vision-generation)。
+> 版本： `0.4.0`
 
-DSH 的图像生成插件。0.3.0 起，插件不再把“ComfyUI + Qwen 节点图”写死在调用链里，而是拆成四层：
+
+DSH 的图像生成插件。要求 DSH ≥ 0.4.0-rc.1（`engines.dsh` 与 `dsh.engines.dsh` 均为 `>=0.4.0-rc.1`）；
+设置页使用 0.4 的 `--dsw-alias-bg-base` / `--dsw-alias-label-primary` 主题变量。
+0.3.0 起，插件不再把“ComfyUI + Qwen 节点图”写死在调用链里，而是拆成四层：
 
 ```
 generate_image  →  预检  →  引擎适配器  →  workflow IR  →  引擎节点图
@@ -46,7 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -ProfileDir <p
 
 ### 注册表
 
-默认位置：`~/.dsh-image-generation/registry.json`。
+默认位置：`~/.dsh-image-generation-ks/registry.json`。
 
 ```jsonc
 {
@@ -57,7 +59,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -ProfileDir <p
       "id": "comfyui-local",
       "name": "ComfyUI（本地）",
       "adapter": "comfyui",
-      "root": "~/.dsh-image-generation/engines/comfyui",
+      "root": "~/.dsh-image-generation-ks/engines/comfyui",
       "endpoint": "http://127.0.0.1:8188",
       "models": [
         {
@@ -81,6 +83,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -ProfileDir <p
 ```
 
 安装/登记由 `image_engine` 工具完成；**安装不会伪造默认工作流**，所以装完第一次出图会先得到 `workflow_required`。
+
+## 设置页
+
+插件在 **设置 → 图像生成 (KS)** 和插件详情页的 **设置** 标签下注册同一个设置视图。页面显示插件徽记、检测到的硬件，以及 **COMFYUI 服务** 面板：启动或关闭由本插件拉起的 ComfyUI 进程，打开 ComfyUI 网页界面，并每两秒刷新服务状态。外部启动的 ComfyUI 会被识别并允许打开网页，但关闭按钮保持禁用，插件不会终止外部进程。
+
+**引擎与模型** 面板列出已登记的引擎及其模型。选择模型会把当前引擎、模型和工作流写回注册表；当前模型存在工作流时会显示工作流选择器。折叠的 **安装与管理** 区域负责检索目录，并在用户确认后安装框架和模型。
+
+- `POST /service/start` 立即返回，页面通过 `GET /service/state` 跟踪启动进度。
+- `POST /service/stop` 只关闭本插件启动的进程；外部实例返回 `409` 与可读的说明。
+- 尚未登记引擎，或当前引擎不是 ComfyUI 时，服务控制禁用，页面说明缺少的步骤。
+- 与 `vision-generation` 同时启用时，同名工具（如 `generate_image`、`image_engine`）保留先注册者；本插件跳过重复项，并继续注册设置页接口。如果 `vision-generation` 已经提供全部十个工具，工具集由它提供，本插件的设置页仍可正常使用。设置页的系统请求失败时显示明确的 HTTP 错误，个人徽记另有内嵌兜底图，不依赖接口加载是否成功。
 
 ## 工具
 
@@ -141,7 +154,7 @@ image_engine({ action: "install", frameworkId: "comfyui", modelId: "z-image-turb
 
 ## 配置
 
-默认目录 `~/.dsh-image-generation/`：
+默认目录 `~/.dsh-image-generation-ks/`：
 
 - `config.json`：引擎目录、端口候选、默认档位、输出目录等（旧版 config 仍可读，会迁移进注册表）。
 - `registry.json`：引擎/模型/工作流注册表。
@@ -153,7 +166,7 @@ image_engine({ action: "install", frameworkId: "comfyui", modelId: "z-image-turb
 ```jsonc
 {
   "comfy": {
-    "root": "~/.dsh-image-generation/engines/comfyui",
+    "root": "~/.dsh-image-generation-ks/engines/comfyui",
     "portCandidates": [8188, 8189, 8190, 8191, 8288, 8388],
     "idleShutdownMs": 900000
   },

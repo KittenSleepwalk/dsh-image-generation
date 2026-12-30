@@ -10,7 +10,7 @@ import http from 'node:http'
 
 import { registerApi } from '../lib/api.js'
 
-const PREFIX = '/dsh-image-generation/api'
+const PREFIX = '/dsh-image-generation-ks/api'
 
 function listen(handler) {
   return new Promise((resolve) => {

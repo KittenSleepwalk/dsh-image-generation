@@ -44,7 +44,7 @@ const { engine, model } = getActive(registry)
 assert.ok(engine && engine.id, 'engine not registered')
 assert.ok(model && model.id, 'model not registered')
 assert.equal(model.workflows.length, 0, 'install must not fabricate a default workflow')
-assert.ok(fs.existsSync(path.join(home, '.dsh-image-generation', 'registry.json')))
+assert.ok(fs.existsSync(path.join(home, '.dsh-image-generation-ks', 'registry.json')))
 
 const preflight = await evaluatePreflight({ config: {} })
 assert.equal(preflight.state, 'workflow_required', `expected workflow_required, got ${preflight.state}: ${preflight.message}`)
